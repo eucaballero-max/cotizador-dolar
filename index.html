@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotización del Dólar Hoy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <div>
+        <h1 id="tituloPrincipal">Cotización del <span>Dólar Hoy</span></h1>
+        <p id="mensaje">Buscando cotizaciones...</p>
+      </div>
+      <button type="button" id="btnActualizar">Actualizar cotizaciones</button>
+    </header>
+
+    <div class="panel">
+      <main>
+        <nav class="pestanas">
+          <button type="button" id="btnDolares" class="pestana activa">Dólares</button>
+          <button type="button" id="btnMonedas" class="pestana">Otras monedas</button>
+        </nav>
+        <p class="ayuda">Tocá una tarjeta para usarla en la calculadora</p>
+        <div id="contenedorDolares" class="grilla"></div>
+      </main>
+
+      <aside class="calculadora" id="calculadora">
+        <h2>Calculadora</h2>
+
+        <label for="inputMonto" id="etiquetaMonto">Monto en ARS</label>
+        <input type="text" id="inputMonto" inputmode="decimal" placeholder="0" maxlength="15" autocomplete="off">
+        <p class="aclaracion">Para centavos usá la coma</p>
+
+        <div class="chips">
+          <button type="button" class="chip" data-monto="100">+100</button>
+          <button type="button" class="chip" data-monto="1000">+1.000</button>
+          <button type="button" class="chip" data-monto="50000">+50.000</button>
+          <button type="button" class="chip" id="btnLimpiar">Limpiar</button>
+        </div>
+
+        <label for="monedaOrigen">Tengo</label>
+        <select id="monedaOrigen"></select>
+
+        <button type="button" id="btnInvertir">⇄ Invertir</button>
+
+        <label for="monedaDestino">Quiero</label>
+        <select id="monedaDestino"></select>
+
+        <div class="resultado">
+          <p>Recibís aproximadamente</p>
+          <strong id="resultado">0,00</strong>
+          <small id="detalle"></small>
+        </div>
+      </aside>
+    </div>
+
+    <footer>Datos obtenidos de DolarApi</footer>
+  </div>
+
+  <button type="button" id="barraResultado" class="barra-resultado oculto"></button>
+
+  <script src="script.js"></script>
+</body>
+</html>
