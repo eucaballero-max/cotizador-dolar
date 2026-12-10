@@ -14,6 +14,9 @@ const btnDolares = document.getElementById("btnDolares");
 const btnMonedas = document.getElementById("btnMonedas");
 const tituloPrincipal = document.getElementById("tituloPrincipal");
 const barraResultado = document.getElementById("barraResultado");
+const leyenda = document.getElementById("leyenda");
+const banderaOrigen = document.getElementById("banderaOrigen");
+const banderaDestino = document.getElementById("banderaDestino");
 
 const urlDolares = "https://dolarapi.com/v1/dolares";
 const urlMonedas = "https://dolarapi.com/v1/cotizaciones";
@@ -23,6 +26,59 @@ let listaCotizaciones = [];
 let indiceElegido = 0;
 
 const pesos = { nombre: "Pesos Argentinos (ARS)", moneda: "ARS", compra: 1, venta: 1 };
+
+const paises = { ARS: "ar", USD: "us", EUR: "eu", BRL: "br", CLP: "cl", UYU: "uy" };
+
+function armarBandera(moneda) {
+  const pais = paises[moneda];
+  if (!pais) {
+    return "";
+  }
+  // si la imagen no carga (sin internet) la saco para que no quede el icono roto
+  return `<img class="bandera" src="https://flagcdn.com/w40/${pais}.png" srcset="https://flagcdn.com/w80/${pais}.png 2x" alt="" onerror="this.remove()">`;
+}
+
+function ponerBandera(imagen, moneda) {
+  const pais = paises[moneda];
+  imagen.hidden = true;
+
+  if (pais) {
+    imagen.onload = function () {
+      imagen.hidden = false;
+    };
+    imagen.src = "https://flagcdn.com/w40/" + pais + ".png";
+    imagen.srcset = "https://flagcdn.com/w80/" + pais + ".png 2x";
+  }
+}
+
+function mostrarEsqueletos() {
+  contenedorDolares.innerHTML = "";
+
+  for (let i = 0; i < 6; i++) {
+    contenedorDolares.innerHTML += `
+      <div class="tarjeta esqueleto" aria-hidden="true">
+        <div class="bloque titulo"></div>
+        <div class="bloque precios"></div>
+        <div class="bloque linea"></div>
+      </div>
+    `;
+  }
+}
+
+function mostrarError() {
+  contenedorDolares.innerHTML = `
+    <div class="error-caja">
+      <p>No pude traer las cotizaciones.</p>
+      <p>Revisá tu conexión a internet e intentá de nuevo.</p>
+      <button type="button" onclick="cargarCotizaciones()">Reintentar</button>
+    </div>
+  `;
+}
+
+function terminarCarga() {
+  btnActualizar.disabled = false;
+  btnActualizar.textContent = "Actualizar cotizaciones";
+}
 
 function formatearNumero(valor) {
   return valor.toLocaleString("es-AR", {
@@ -120,6 +176,9 @@ function calcular() {
   const origen = buscarOpcion(monedaOrigen.value);
   const destino = buscarOpcion(monedaDestino.value);
 
+  ponerBandera(banderaOrigen, origen ? origen.moneda : "");
+  ponerBandera(banderaDestino, destino ? destino.moneda : "");
+
   if (!origen || !destino) {
     resultado.textContent = "0,00";
     detalle.textContent = "";
@@ -167,7 +226,14 @@ function marcarTarjeta(indice) {
   indiceElegido = indice;
 
   document.querySelectorAll(".tarjeta").forEach(function (tarjeta) {
-    tarjeta.classList.toggle("activa", Number(tarjeta.dataset.indice) === indice);
+    const esLaElegida = Number(tarjeta.dataset.indice) === indice;
+    tarjeta.classList.toggle("activa", esLaElegida);
+
+    if (esLaElegida) {
+      tarjeta.setAttribute("aria-current", "true");
+    } else {
+      tarjeta.removeAttribute("aria-current");
+    }
   });
 }
 
@@ -195,30 +261,39 @@ function armarInsignia(cotizacion, indice) {
 
   const base = listaCotizaciones[0];
   const porcentaje = (cotizacion.venta - base.venta) / base.venta * 100;
-  const signo = porcentaje > 0 ? "+" : "";
   const texto = porcentaje.toLocaleString("es-AR", {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1
   });
 
   if (Math.abs(porcentaje) < 0.05) {
-    return `<span class="insignia">Igual que ${base.nombre}</span>`;
+    return `<span class="insignia igual">= Igual que ${base.nombre}</span>`;
   }
 
-  return `<span class="insignia">${signo}${texto}% vs ${base.nombre}</span>`;
+  // verde si es mas caro que la referencia, rojo si es mas barato
+  if (porcentaje > 0) {
+    return `<span class="insignia sube" title="Más caro que el ${base.nombre}">▲ +${texto}% vs ${base.nombre}</span>`;
+  }
+
+  return `<span class="insignia baja" title="Más barato que el ${base.nombre}">▼ ${texto}% vs ${base.nombre}</span>`;
 }
 
 function copiarValor(boton, valor) {
+  const etiqueta = boton.getAttribute("aria-label");
+
   navigator.clipboard.writeText(valor)
     .then(function () {
       boton.textContent = "✓ Copiado";
+      boton.setAttribute("aria-label", "Copiado");
     })
     .catch(function () {
       boton.textContent = "No se pudo";
+      boton.setAttribute("aria-label", "No se pudo copiar");
     })
     .finally(function () {
       setTimeout(function () {
         boton.textContent = "Copiar";
+        boton.setAttribute("aria-label", etiqueta);
       }, 1500);
     });
 }
@@ -262,8 +337,11 @@ function mostrarTarjetas() {
     contenedorDolares.innerHTML += `
       <article class="tarjeta" tabindex="0" data-indice="${indice}">
         <div class="tarjeta-titulo">
-          <h3>${titulo}</h3>
-          <button type="button" class="btn-copiar">Copiar</button>
+          <div class="nombre">
+            ${armarBandera(cotizacion.moneda)}
+            <h3>${titulo}</h3>
+          </div>
+          <button type="button" class="btn-copiar" aria-label="Copiar precio de venta de ${titulo}">Copiar</button>
         </div>
         <div class="valores">
           <div>
@@ -294,7 +372,8 @@ function mostrarTarjetas() {
     });
 
     tarjeta.addEventListener("keydown", function (evento) {
-      if (evento.key === "Enter" && evento.target === tarjeta) {
+      if ((evento.key === "Enter" || evento.key === " ") && evento.target === tarjeta) {
+        evento.preventDefault();
         elegirCotizacion(indice);
       }
     });
@@ -310,6 +389,12 @@ function cargarCotizaciones() {
   const url = urlActual;
   mensaje.textContent = "Buscando cotizaciones...";
   btnActualizar.disabled = true;
+  btnActualizar.textContent = "Actualizando...";
+
+  // la primera vez muestro tarjetas de relleno mientras llega la respuesta
+  if (listaCotizaciones.length === 0) {
+    mostrarEsqueletos();
+  }
 
   // traigo las cotizaciones del dia
   fetch(url)
@@ -345,15 +430,22 @@ function cargarCotizaciones() {
       calcular();
 
       mensaje.textContent = "Última consulta: " + new Date().toLocaleTimeString("es-AR", { hour12: false });
-      btnActualizar.disabled = false;
+      terminarCarga();
     })
     .catch(function (error) {
       if (url !== urlActual) {
         return;
       }
       console.log(error);
-      mensaje.textContent = "No pude traer las cotizaciones. Revisá tu conexión y probá de nuevo.";
-      btnActualizar.disabled = false;
+
+      if (listaCotizaciones.length === 0) {
+        mostrarError();
+        mensaje.textContent = "No hay conexión con DolarApi";
+      } else {
+        mensaje.textContent = "No pude actualizar, estás viendo los últimos datos cargados";
+      }
+
+      terminarCarga();
     });
 }
 
@@ -361,6 +453,9 @@ function cambiarPestana(url) {
   urlActual = url;
   btnDolares.classList.toggle("activa", url === urlDolares);
   btnMonedas.classList.toggle("activa", url === urlMonedas);
+  btnDolares.setAttribute("aria-pressed", url === urlDolares);
+  btnMonedas.setAttribute("aria-pressed", url === urlMonedas);
+  leyenda.hidden = url !== urlDolares;
 
   if (url === urlDolares) {
     tituloPrincipal.innerHTML = "Cotización del <span>Dólar Hoy</span>";

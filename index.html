@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cotización del Dólar Hoy</title>
+  <meta name="description" content="Cotización del dólar en Argentina: oficial, blue, bolsa, CCL, cripto y tarjeta, con calculadora para convertir entre pesos y otras monedas.">
+  <meta name="theme-color" content="#0a0d14">
+  <meta property="og:title" content="Cotización del Dólar Hoy">
+  <meta property="og:description" content="Todos los dólares de Argentina en una sola pantalla, con calculadora de conversión.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='700' font-family='Arial,sans-serif' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,18 +20,23 @@
     <header>
       <div>
         <h1 id="tituloPrincipal">Cotización del <span>Dólar Hoy</span></h1>
-        <p id="mensaje">Buscando cotizaciones...</p>
+        <p id="mensaje" aria-live="polite">Buscando cotizaciones...</p>
       </div>
       <button type="button" id="btnActualizar">Actualizar cotizaciones</button>
     </header>
 
     <div class="panel">
       <main>
-        <nav class="pestanas">
-          <button type="button" id="btnDolares" class="pestana activa">Dólares</button>
-          <button type="button" id="btnMonedas" class="pestana">Otras monedas</button>
+        <nav class="pestanas" aria-label="Tipo de cotización">
+          <button type="button" id="btnDolares" class="pestana activa" aria-pressed="true">Dólares</button>
+          <button type="button" id="btnMonedas" class="pestana" aria-pressed="false">Otras monedas</button>
         </nav>
         <p class="ayuda">Tocá una tarjeta para usarla en la calculadora</p>
+        <p class="leyenda" id="leyenda">
+          <span class="sube">▲ más caro</span>
+          <span class="baja">▼ más barato</span>
+          <span>que el Oficial</span>
+        </p>
         <div id="contenedorDolares" class="grilla"></div>
       </main>
 
@@ -43,17 +54,17 @@
           <button type="button" class="chip" id="btnLimpiar">Limpiar</button>
         </div>
 
-        <label for="monedaOrigen">Tengo</label>
+        <label for="monedaOrigen">Tengo <img id="banderaOrigen" class="bandera" alt="" hidden></label>
         <select id="monedaOrigen"></select>
 
         <button type="button" id="btnInvertir">⇄ Invertir</button>
 
-        <label for="monedaDestino">Quiero</label>
+        <label for="monedaDestino">Quiero <img id="banderaDestino" class="bandera" alt="" hidden></label>
         <select id="monedaDestino"></select>
 
         <div class="resultado">
           <p>Recibís aproximadamente</p>
-          <strong id="resultado">0,00</strong>
+          <strong id="resultado" aria-live="polite">0,00</strong>
           <small id="detalle"></small>
         </div>
       </aside>
